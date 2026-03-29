@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat de peliculas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #141414;
+            color: #e5e5e5;
+        }
+
+        h1 {
+            color: #e50914;
+            margin-bottom: 16px;
+        }
+
+        #chat-container {
+            background-color: #1f1f1f;
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .chip {
+            background: #1f1f1f;
+            border: 1px solid #333;
+            color: #aaa;
+            font-size: 0.78rem;
+            padding: 5px 11px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        .chip:hover {
+            border-color: #e50914;
+            color: #e50914;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background: #1f1f1f;
+            color: #e5e5e5;
+            font-family: Arial, sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        #user-input:focus {
+            border-color: #e50914;
+        }
+
+        #send-btn {
+            padding: 10px 18px;
+            background-color: #e50914;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        #send-btn:hover {
+            background-color: #b20710;
+        }
+
+        .user-message {
+            text-align: right;
+            margin: 10px 0;
+            color: #e5e5e5;
+        }
+
+        .bot-message {
+            text-align: left;
+            margin: 10px 0;
+            color: #e50914;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Chat de peliculas</h1>
+    <div id="chat-container"></div>
+
+    <div class="chips">
+        <div class="chip" onclick="sendChip('Películas del momento')">Películas</div>
+        <div class="chip" onclick="sendChip('Series famosas')">Series</div>
+        <div class="chip" onclick="sendChip('Anime recomendado')">Anime</div>
+        <div class="chip" onclick="sendChip('Personajes famosos')">Personajes</div>
+        <div class="chip" onclick="sendChip('Actores famosos')">Actores</div>
+        <div class="chip" onclick="sendChip('Géneros disponibles')">Géneros</div>
+        <div class="chip" onclick="sendChip('Series de terror o suspenso')">Terror</div>
+        <div class="chip" onclick="sendChip('Series de acción')">Acción</div>
+        <div class="chip" onclick="sendChip('Comedias')">Comedia</div>
+        <div class="chip" onclick="sendChip('Tendencias Netflix')">Netflix</div>
+    </div>
+
+    <div class="input-row">
+        <input type="text" id="user-input" placeholder="Pregunta sobre series, películas, anime...">
+        <button id="send-btn">Enviar</button>
+    </div>
+
+<script>
+class Perceptron {
+    constructor(size) {
+        this.weights = Array.from({length: size}, () => Math.random() * 2 - 1);
+        this.bias = Math.random() * 2 - 1;
+        this.lr = 0.1;
+    }
+    sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+    predict(inputs) {
+        let s = this.bias;
+        for (let i = 0; i < this.weights.length; i++) s += inputs[i] * this.weights[i];
+        return this.sigmoid(s);
+    }
+    train(inputs, target) {
+        const p = this.predict(inputs);
+        const e = target - p;
+        for (let i = 0; i < this.weights.length; i++) this.weights[i] += this.lr * e * inputs[i];
+        this.bias += this.lr * e;
+    }
+}
+
+const keywords = [
+    'hola', 'saludos', 'buenas',
+    'pelicula', 'peliculas', 'film', 'cine',
+    'serie', 'series', 'show', 'temporada',
+    'anime', 'manga', 'otaku',
+    'actor', 'actores', 'actriz', 'estrella',
+    'personaje', 'personajes', 'protagonista', 'villain', 'villano',
+    'recomienda', 'recomendacion', 'sugiereme', 'dame', 'muestrame',
+    'momento', 'tendencia', 'popular', 'famoso', 'mejor',
+    'netflix', 'hbo', 'disney', 'amazon',
+    'oscar', 'premio',
+    'terror', 'miedo', 'suspenso', 'horror', 'thriller',
+    'comedia', 'gracioso', 'humor',
+    'accion', 'aventura', 'pelea',
+    'drama', 'romance', 'amor',
+    'scifi', 'ficcion', 'fantasia',
+    'documental',
+    'director',
+    'genero', 'generos', 'tipo', 'categoria',
+    'gracias', 'adios'
+];
+
+function preprocess(text) {
+    text = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\s]/gi, '');
+    const v = new Array(keywords.length).fill(0);
+    const words = text.split(/\s+/);
+    keywords.forEach((kw, i) => {
+        if (words.some(w => w.includes(kw) || kw.includes(w))) v[i] = 1;
+    });
+    return v;
+}
+
+const trainingData = [
+    {input: preprocess('hola saludos buenas'), output: 0.95},
+    {input: preprocess('pelicula momento popular'), output: 0.88},
+    {input: preprocess('serie famosa mejor'), output: 0.82},
+    {input: preprocess('anime recomienda'), output: 0.75},
+    {input: preprocess('personaje protagonista famoso'), output: 0.68},
+    {input: preprocess('actor actriz estrella'), output: 0.62},
+    {input: preprocess('oscar premio'), output: 0.56},
+    {input: preprocess('netflix trending'), output: 0.50},
+    {input: preprocess('genero tipo categoria'), output: 0.44},
+    {input: preprocess('terror miedo suspenso thriller'), output: 0.38},
+    {input: preprocess('comedia gracioso humor'), output: 0.32},
+    {input: preprocess('accion aventura pelea'), output: 0.26},
+    {input: preprocess('scifi ficcion fantasia'), output: 0.20},
+    {input: preprocess('documental'), output: 0.13},
+    {input: preprocess('drama romance amor'), output: 0.07},
+    {input: preprocess('gracias adios'), output: 0.03},
+];
+
+const perceptron = new Perceptron(keywords.length);
+for (let i = 0; i < 2000; i++) {
+    trainingData.forEach(d => perceptron.train(d.input, d.output));
+}
+
+function getBotResponse(text) {
+    const v = preprocess(text);
+    const empty = v.every(x => x === 0);
+    if (empty) return "No entendí bien. Puedes preguntarme sobre películas, series, anime, personajes, géneros o actores.";
+
+    const p = perceptron.predict(v);
+    const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    if (/hola|saludos|buenas|hey/.test(t))
+        return "Chat de peliculas, tu asistente de entretenimiento. ¿Qué quieres ver hoy?";
+    if (/gracias/.test(t))
+        return "¡Con gusto! Si necesitas más recomendaciones, aquí estoy.";
+    if (/adios|chau|bye/.test(t))
+        return "¡Hasta pronto! Que disfrutes la peli o serie que elijas.";
+
+    if (/genero|generos|tipo|categoria|que (hay|tienes|manejas)/.test(t))
+        return "Géneros disponibles:\n• Terror / Suspenso / Thriller\n• Comedia\n• Acción / Aventura\n• Ciencia ficción / Fantasía\n• Drama / Romance\n• Documental\n• Anime (acción, shonen, seinen, isekai)\n\nPuedes combinarlos, por ejemplo: 'anime de terror' o 'serie de comedia'.";
+
+
+    if (/anime.*(terror|horror|miedo|oscuro)|(terror|horror|miedo|oscuro).*anime/.test(t))
+        return "Anime de terror / oscuro:\n• Another — Muertes misteriosas en el aula\n• Tokyo Ghoul — Seres que devoran humanos\n• Promised Neverland — Niños que escapan de algo horrible\n• Parasyte — Parásitos que toman cuerpos humanos\n• Higurashi — Pueblo maldito y loops de tiempo";
+
+    if (/anime.*(suspenso|thriller|misterio)|(suspenso|thriller|misterio).*anime/.test(t))
+        return "Anime de suspenso / misterio:\n• Death Note — Duelo mental entre L y Light\n• Monster — Thriller psicológico sobre un asesino\n• Erased — Viajes en el tiempo para resolver un crimen\n• ID: Invaded — Investigación dentro de mentes criminales";
+
+    if (/anime.*(accion|pelea|lucha|batalla)|(accion|pelea|lucha|batalla).*anime/.test(t))
+        return "Anime de acción:\n• Attack on Titan — Humanidad vs titanes\n• Demon Slayer — Slayers que cazan demonios\n• Jujutsu Kaisen — Maldiciones y hechiceros\n• Naruto — Ninja que sueña con ser el más fuerte\n• Dragon Ball Z — Peleas épicas de guerreros";
+
+    if (/anime.*(comedia|gracioso|humor)|(comedia|gracioso|humor).*anime/.test(t))
+        return "Anime de comedia:\n• Spy x Family — Familia falsa con secretos divertidos\n• Konosuba — Isekai lleno de humor absurdo\n• Gintama — Samurais en el espacio con mucho humor\n• One Punch Man — Superhéroe aburrido por ser demasiado fuerte";
+
+    if (/anime.*(romance|amor)|(romance|amor).*anime/.test(t))
+        return "Anime de romance:\n• Your Name — Amor a través de dimensiones\n• Clannad — Drama emocional profundo\n• Toradora — Amor inesperado entre opuestos\n• Horimiya — Romance en el colegio muy natural";
+
+    if (/anime.*(fantasia|magia|isekai)|(fantasia|magia|isekai).*anime/.test(t))
+        return "Anime de fantasía / isekai:\n• Re:Zero — Revivir la muerte en un mundo fantasy\n• Sword Art Online — Atrapados en un videojuego\n• Overlord — Jugador que se convierte en el jefe final\n• Fullmetal Alchemist: Brotherhood — Alquimia y sacrificio";
+
+
+    if (/anime/.test(t))
+        return "Anime recomendado:\n• Attack on Titan — Acción épica\n• Demon Slayer — Animación increíble\n• Death Note — Suspenso psicológico\n• Jujutsu Kaisen — Acción y poderes\n• One Piece — Aventura sin fin\n• Spy x Family — Comedia y acción\n• Your Name — Romance y fantasía\n\n¿Quieres anime de algún género en especial?";
+
+
+    if (/(serie|show|ver).*(terror|horror|miedo)|(terror|horror|miedo).*(serie|show)/.test(t))
+        return "Series de terror:\n• Stranger Things — Lo sobrenatural en los 80s\n• The Haunting of Hill House — Terror psicológico\n• American Horror Story — Antología de pesadillas\n• Midnight Mass — Terror religioso inquietante\n• The Walking Dead — Supervivencia en el apocalipsis zombie";
+
+    if (/(serie|show|ver).*(suspenso|thriller|misterio)|(suspenso|thriller|misterio).*(serie|show)/.test(t))
+        return "Series de suspenso / thriller:\n• Stranger Things — Misterio sobrenatural\n• Breaking Bad — La caída de un hombre ordinario\n• Dark — Viajes en el tiempo en un pueblo alemán\n• Mindhunter — FBI y psicología criminal\n• You — Thriller psicológico sobre un acosador";
+
+    if (/(serie|show).*(accion|aventura)|(accion|aventura).*(serie|show)/.test(t))
+        return "Series de acción:\n• The Last of Us — Supervivencia postapocalíptica\n• The Boys — Superhéroes corruptos\n• Reacher — Ex militar resuelve crímenes\n• Jack Ryan — Espionaje y acción política\n• Peaky Blinders — Mafia de Birmingham";
+
+    if (/(serie|show).*(comedia)|(comedia).*(serie|show)/.test(t))
+        return "Series de comedia:\n• The Office — Humor de oficina clásico\n• Brooklyn Nine-Nine — Policías con mucho humor\n• Schitt's Creek — Familia rica que lo pierde todo\n• Ted Lasso — Entrenador de fútbol eternamente optimista\n• Abbott Elementary — Documental falso en una escuela";
+
+    if (/(serie|show).*(drama)|(drama).*(serie|show)/.test(t))
+        return "Series de drama:\n• Succession — Guerra por el poder en familia millonaria\n• Euphoria — Drama juvenil muy intenso\n• Fleabag — Comedia oscura y drama honesto\n• Normal People — Amor complicado entre dos jóvenes\n• The Crown — La familia real británica";
+
+    if (/(serie|show).*(fantasia|magia|medieval)|(fantasia|magia|medieval).*(serie|show)/.test(t))
+        return "Series de fantasía:\n• House of the Dragon — Dragones y poder\n• The Witcher — Cazador de monstruos en mundo fantasy\n• Rings of Power — El Señor de los Anillos en serie\n• Shadow and Bone — Magia y oscuridad\n• Wednesday — Lo sobrenatural con humor oscuro";
+
+
+    if (/serie|series|show/.test(t))
+        return "Series más famosas:\n• Breaking Bad\n• Stranger Things\n• Succession\n• The Last of Us\n• House of the Dragon\n• Game of Thrones\n• The Office\n• Squid Game\n\n¿Quieres series de algún género en especial?";
+
+    if (/personaje|protagonista|villain|villano|personajes/.test(t)) {
+        if (/anime/.test(t))
+            return "Personajes de anime más famosos:\n• Goku (Dragon Ball) — El guerrero más poderoso\n• Naruto Uzumaki (Naruto) — El ninja que nunca se rinde\n• Luffy (One Piece) — El futuro rey de los piratas\n• Light Yagami (Death Note) — El genio que se convirtió en dios\n• Levi Ackerman (AoT) — El soldado más fuerte de la humanidad\n• Tanjiro (Demon Slayer) — Slayer de corazón noble";
+        if (/villain|villano|malo/.test(t))
+            return "Villanos más icónicos:\n• Thanos (Marvel) — Quiere eliminar la mitad del universo\n• Joker (DC) — El caos personificado\n• Walter White (Breaking Bad) — Villano que construiste tú mismo\n• Cersei Lannister (GOT) — Poder sin escrúpulos\n• Hannibal Lecter — El canibal más elegante del cine";
+        return "Personajes más famosos:\n\nSeries / Películas:\n• Walter White — Breaking Bad\n• Tony Stark — Iron Man / Avengers\n• Daenerys — Game of Thrones\n• Joel & Ellie — The Last of Us\n• Wednesday Addams — Wednesday\n\nAnime:\n• Goku — Dragon Ball\n• Naruto — Naruto\n• Luffy — One Piece\n• Light Yagami — Death Note\n\n";
+    }
+
+    if (/(pelicula|film|cine).*(terror|horror|miedo)|(terror|horror|miedo).*(pelicula|film)/.test(t))
+        return "Películas de terror:\n• Hereditary — Terror psicológico perturbador\n• Get Out — Terror social y racial\n• Midsommar — Terror a plena luz del día\n• It — El payaso más famoso del cine\n• A Quiet Place — Sobrevivir en silencio absoluto";
+
+    if (/(pelicula|film|cine).*(accion)|(accion).*(pelicula|film)/.test(t))
+        return "Películas de acción:\n• John Wick — Coreografía brutal\n• Top Gun: Maverick — Adrenalina en el aire\n• Mad Max: Fury Road — Caos en el desierto\n• Mission Impossible — Espionaje imposible\n• Extraction — Rescate sin pausa";
+
+    if (/(pelicula|film).*(comedia)|(comedia).*(pelicula|film)/.test(t))
+        return "Películas de comedia:\n• Superbad — Comedia juvenil clásica\n• The Grand Budapest Hotel — Humor elegante\n• Deadpool — Superhéroe que rompe la cuarta pared\n• Game Night — Noche de juegos que se sale de control";
+
+    if (/terror|horror|miedo/.test(t))
+        return "Terror y suspenso:\n\nSeries:\n• Stranger Things\n• The Haunting of Hill House\n• American Horror Story\n\nPelículas:\n• Hereditary\n• Get Out\n• Midsommar\n\nAnime:\n• Another\n• Tokyo Ghoul\n• Promised Neverland";
+
+    if (/suspenso|thriller|misterio/.test(t))
+        return "Suspenso y thriller:\n\nSeries:\n• Breaking Bad\n• Dark\n• Mindhunter\n• You\n\nPelículas:\n• Gone Girl\n• Parasite\n• Knives Out\n\nAnime:\n• Death Note\n• Monster\n• Erased";
+
+    if (/comedia/.test(t))
+        return "Comedia:\n\nSeries:\n• The Office\n• Brooklyn Nine-Nine\n• Ted Lasso\n\nPelículas:\n• Superbad\n• Deadpool\n• Game Night\n\nAnime:\n• Spy x Family\n• Konosuba\n• One Punch Man";
+
+    if (/accion|acción/.test(t))
+        return "Acción:\n\nSeries:\n• The Boys\n• The Last of Us\n• Reacher\n\nPelículas:\n• John Wick\n• Top Gun: Maverick\n• Mad Max: Fury Road\n\nAnime:\n• Attack on Titan\n• Demon Slayer\n• Jujutsu Kaisen";
+
+    if (/fantasia|magia|medieval/.test(t))
+        return "Fantasía:\n\nSeries:\n• House of the Dragon\n• The Witcher\n• Wednesday\n\nPelículas:\n• El Señor de los Anillos\n• Harry Potter\n• Dune\n\nAnime:\n• Fullmetal Alchemist\n• Re:Zero\n• Sword Art Online";
+
+    if (/scifi|sci.fi|ciencia.fic|ficcion/.test(t))
+        return "Ciencia ficción:\n\nSeries:\n• Black Mirror\n• Stranger Things\n• The Expanse\n\nPelículas:\n• Interstellar\n• Dune\n• Arrival\n\nAnime:\n• Steins;Gate\n• Evangelion\n• Ghost in the Shell";
+
+    if (/drama|romance|amor/.test(t))
+        return "Drama y romance:\n\nSeries:\n• Succession\n• Normal People\n• Fleabag\n\nPelículas:\n• Marriage Story\n• The Notebook\n• La La Land\n\nAnime:\n• Your Name\n• Clannad\n• Toradora";
+
+    if (/documental/.test(t))
+        return "Documentales:\n• The Last Dance — Michael Jordan\n• Our Planet — Naturaleza del mundo\n• Making a Murderer — Crimen real\n• Icarus — Dopaje olímpico\n• My Octopus Teacher — Naturaleza emotiva";
+
+    if (/actor|actriz|estrella/.test(t))
+        return "Actores del momento:\n• Cillian Murphy — Oppenheimer, Peaky Blinders\n• Zendaya — Dune, Euphoria\n• Pedro Pascal — The Last of Us, Mandalorian\n• Florence Pugh — Oppenheimer, Midsommar\n• Ana de Armas — Blonde, No Time to Die\n• Austin Butler — Elvis, Dune 2";
+
+    if (/director/.test(t))
+        return "Directores destacados:\n• Christopher Nolan — Inception, Oppenheimer\n• Denis Villeneuve — Dune, Arrival\n• Bong Joon-ho — Parasite\n• Greta Gerwig — Barbie, Little Women\n• Guillermo del Toro — El laberinto del fauno";
+
+    if (/oscar|premio/.test(t))
+        return "Ganadores del Oscar 2024:\n• Mejor Película: Oppenheimer\n• Mejor Actor: Cillian Murphy\n• Mejor Actriz: Emma Stone (Poor Things)\n• Mejor Director: Christopher Nolan\n• Mejor Película Internacional: La Zona de Interés";
+
+    if (/netflix/.test(t))
+        return "Top en Netflix:\n• The Diplomat\n• Wednesday\n• Squid Game\n• Stranger Things\n• La Casa de Papel\n• Narcos\n• Extraction";
+
+    if (/hbo|max/.test(t))
+        return "Top en HBO Max:\n• The Last of Us\n• House of the Dragon\n• Euphoria\n• Succession\n• White Lotus\n• True Detective";
+
+    if (/disney/.test(t))
+        return "Top en Disney+:\n• The Mandalorian\n• Andor\n• WandaVision\n• Loki\n• X-Men '97";
+
+    if (/amazon|prime/.test(t))
+        return "Top en Amazon Prime:\n• The Boys\n• Reacher\n• Rings of Power\n• Invincible\n• Fallout";
+
+    if (/pelicula|peliculas|film|cine/.test(t))
+        return "Películas del momento:\n• Dune: Parte 2\n• Deadpool & Wolverine\n• Inside Out 2\n• Alien: Romulus\n• Kingdom of the Planet of the Apes\n\n¿Quieres películas de algún género?";
+
+    //fallback
+    if (p > 0.90) return "Chat de peliculas, pregúntame sobre series, películas, anime y más.";
+    if (p > 0.82) return "Películas del momento:\n• Dune: Parte 2\n• Deadpool & Wolverine\n• Inside Out 2\n• Alien: Romulus";
+    if (p > 0.74) return "Series famosas:\n• Breaking Bad\n• Stranger Things\n• Succession\n• The Last of Us\n• House of the Dragon\n\n¿Quieres series de un género?";
+    if (p > 0.66) return "Anime top:\n• Attack on Titan\n• Demon Slayer\n• Death Note\n• One Piece\n• Jujutsu Kaisen\n\n¿Quieres anime de algún género?";
+    if (p > 0.58) return "Personajes icónicos:\nWalter White, Tony Stark, Goku, Naruto, Luffy, Daenerys\n\n";
+    if (p > 0.50) return "Actores top:\nPedro Pascal, Cillian Murphy, Zendaya, Florence Pugh, Ana de Armas";
+    if (p > 0.44) return "Oscar 2024:\n• Mejor Película: Oppenheimer\n• Mejor Actor: Cillian Murphy\n• Mejor Actriz: Emma Stone";
+    if (p > 0.36) return "Géneros disponibles:\nTerror, Suspenso, Comedia, Acción, Drama, Sci-Fi, Fantasía, Documental, Anime\n\nEscribe el que quieras y te recomiendo algo.";
+    if (p > 0.26) return "Terror y suspenso:\nSeries: Stranger Things, The Haunting of Hill House\nPelículas: Hereditary, Get Out\nAnime: Another, Tokyo Ghoul";
+    if (p > 0.16) return "Sci-fi:\nInterstellar, Dune, Black Mirror, Stranger Things, Steins;Gate";
+    return "No entendí bien. Puedo ayudarte con películas, series, anime, personajes, géneros o actores.";
+}
+
+const chatContainer = document.getElementById('chat-container');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+
+function addUserMessage(msg) {
+    const div = document.createElement('div');
+    div.className = 'user-message';
+    div.textContent = msg;
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function addBotMessage(msg) {
+    const div = document.createElement('div');
+    div.className = 'bot-message';
+    div.textContent = msg;
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function sendMessage() {
+    const msg = userInput.value.trim();
+    if (!msg) return;
+    addUserMessage(msg);
+    userInput.value = '';
+    setTimeout(() => addBotMessage(getBotResponse(msg)), 500);
+}
+
+function sendChip(text) {
+    userInput.value = text;
+    sendMessage();
+}
+
+sendBtn.addEventListener('click', sendMessage);
+userInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+addBotMessage("Chat de peliculas, \n\nPuedo ayudarte con:\n• Series y anime por género\n• Películas del momento\n• Personajes famosos\n• Actores y directores\n\nEjemplos: 'anime de terror', 'series de suspenso', 'personajes de anime', 'géneros disponibles'");
+</script>
+</body>
+</html>
